@@ -12,27 +12,18 @@
 | 状态机与电机输出保护 | [flight_safety.c](User/flight_safety.c)、[motor_output_guard.c](User/motor_output_guard.c) |
 | 看门狗与故障记录 | [flight_watchdog.c](User/flight_watchdog.c)、[fault_log.c](User/fault_log.c)、[故障解析操作手册](tools/故障解析操作手册.md) |
 
-## 补齐驱动
+## 快速编译
 
-仓库只保留了项目适配的时钟、中断和外设配置文件。构建前准备 ST 的 STM32F4xx Standard Peripherals Library V1.8.1（STSW-STM32065），从解压包的 Libraries 目录复制下列文件。使用标准外设库，HAL 库的接口不同。
+工程已包含 STM32F4xx 标准外设库 V1.8.1、CMSIS、启动文件、µC/OS-II 和 SEGGER 源码。下载 ZIP 并完整解压，或克隆仓库即可。无需手动复制驱动，也无需连接开发板。
 
-| 来源（相对于 Libraries） | 工程目标 |
-| --- | --- |
-| `CMSIS/Include/` 中的 `core_cm4.h`、`core_cmFunc.h`、`core_cmInstr.h`、`core_cmSimd.h` | `DRIVER/CMSIS/` |
-| `CMSIS/Device/ST/STM32F4xx/Include/` 中的 `stm32f4xx.h`、`system_stm32f4xx.h` | `DRIVER/CMSIS/` |
-| `CMSIS/Device/ST/STM32F4xx/Source/Templates/arm/startup_stm32f401xx.s` | `DRIVER/CMSIS/` |
-| `STM32F4xx_StdPeriph_Driver/inc/` 和 `src/` 中的头文件和源文件 | 分别复制到 `DRIVER/FWLib/inc/` 和 `DRIVER/FWLib/src/` |
+1. 准备 Keil MDK 5、ARM Compiler 5.06 update 5（build 528）和 Keil STM32F4xx_DFP 2.16.0。若只安装了 Arm Compiler 6，请先安装并在 µVision 中注册上述 ARMCC 5 工具链。编译器许可需支持超过 32 KiB 的程序。
+2. 打开根目录的 [project8.uvprojx](project8.uvprojx)，选择 `Target 1`，确认设备为 STM32F401RETx。
+3. 选择 **Project → Rebuild all target files**。链接成功后，固件位于 `Objects/project8.axf`，映射文件位于 `Listings/project8.map`。
 
-保留仓库中的 `system_stm32f4xx.c`、`stm32f4xx_conf.h` 和 `stm32f4xx_it.c/.h`。项目通过 `User/bsp.c` 配置时钟。若发行包目录不同，可按表中的文件名查找。
-
-## 编译
-
-1. 在 Keil MDK 5 中准备 ARM Compiler 5.06 update 5 和 Keil STM32F4xx_DFP 2.16.0。
-2. 打开 [project8.uvprojx](project8.uvprojx)，选择 `Target 1`。工程已定义 `STM32F401xx`、`USE_STDPERIPH_DRIVER` 和 `HSE_VALUE=8000000`。保留 [fault_log.sct](fault_log.sct) 的内存布局。
-3. 执行 Rebuild，检查输出 `Objects/project8.axf`。本地使用配套驱动重建时，编译器提示未调用原厂的 `SetSysClock`。
+工程按 8 MHz 外部晶振配置，时钟由 [bsp.c](User/bsp.c) 初始化。因此编译器可能报告原厂 `SetSysClock` 未被调用（#177-D）。保留 [fault_log.sct](fault_log.sct) 的内存布局，避免覆盖故障记录区。
 
 **工程默认配置为 `S6_03_MOTOR_LINK_MODE=2`，可产生电机输出。** 台架调试前拆下桨叶，断开动力与执行器信号。仅验证无活动输出的逻辑时，将该宏改为 `1` 并重新编译。编译通过不代表完成实飞验证。
 
 ## 第三方组件
 
-`uCOS-II/` 和 `SEGGER/` 保留各文件的版权与许可声明。µC/OS-II 的 Apache 2.0 许可文本见 [LICENSE.txt](uCOS-II/LICENSE.txt)。外部驱动按原厂发行包的许可使用。
+`uCOS-II/` 和 `SEGGER/` 保留各文件的版权与许可声明。µC/OS-II 的 Apache 2.0 许可文本见 [LICENSE.txt](uCOS-II/LICENSE.txt)。STM32F4 驱动和 CMSIS 的版权、许可及原厂链接见 [驱动许可说明](DRIVER/LICENSE.md)。
