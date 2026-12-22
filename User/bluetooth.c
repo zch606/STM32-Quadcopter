@@ -13,6 +13,35 @@ static void Bluetooth_WireU32(uint8_t *p, uint32_t value)
     p[2] = (uint8_t)(value >> 16); p[3] = (uint8_t)(value >> 24);
 }
 
+/* V8 的线地址与校验集中在这里。数据区由调用者在偏移 6 填好。 */
+#define ANO_HEAD 0xABu
+#define ANO_MCU  0xDBu
+#define ANO_PC   0xFEu
+#define ANO_HEADER 6u
+#define ANO_OVERHEAD 8u
+
+static uint16_t AnoCheck(const uint8_t *frame, uint16_t length)
+{
+    uint8_t sum = 0u, add = 0u;
+    while (length-- != 0u) {
+        sum = (uint8_t)(sum + *frame++);
+        add = (uint8_t)(add + sum);
+    }
+    return (uint16_t)(sum | ((uint16_t)add << 8));
+}
+
+static uint16_t AnoFinish(uint8_t *frame, uint8_t id, uint16_t size)
+{
+    uint16_t end = ANO_HEADER + size;
+    uint16_t check;
+    frame[0] = ANO_HEAD; frame[1] = ANO_MCU; frame[2] = ANO_PC;
+    frame[3] = id; frame[4] = (uint8_t)size; frame[5] = (uint8_t)(size >> 8);
+    check = AnoCheck(frame, end);
+    frame[end] = (uint8_t)check;
+    frame[end+1u] = (uint8_t)(check >> 8);
+    return end+2u;
+}
+
 /* ATTITUDE_WIRE_ENCODER_END */
 
 /* ANO_ENCODER_BEGIN：纯协议适配，主机测试直接提取本段实际实现。 */
@@ -90,19 +119,19 @@ static uint8_t Bluetooth_AnoMpuValid(const BluetoothTelemetrySample *s,
     return 1u;
 }
 
-/* 将有效快照编码为匿名V7小端帧。所有检查先完成，失败不写调用者缓冲。 */
+/* 将有效快照编码为匿名V8小端帧。所有检查先完成，失败不写调用者缓冲。 */
 uint16_t Bluetooth_EncodeAno(const BluetoothTelemetrySample *s,
     uint8_t frame_id, uint32_t now_us, uint8_t *output, uint16_t capacity)
 {
     int32_t values[10];
     uint32_t age;
     float norm2, inv_norm, q[4], yaw;
-    uint8_t i, count, payload, sc = 0u, ac = 0u, pose_valid, mpu_valid;
+    uint8_t i, count, payload, *data, pose_valid, mpu_valid;
     uint16_t total, bits;
     if ((s == 0) || (output == 0)) return 0u;
     switch (frame_id) {
         case BLUETOOTH_ANO_INERTIAL: payload = 13u; count = 6u; break;
-        case BLUETOOTH_ANO_MAGNETIC: payload = 14u; count = 3u; break;
+        case BLUETOOTH_ANO_MAGNETIC: payload = 7u; count = 3u; break;
         case BLUETOOTH_ANO_EULER: payload = 7u; count = 3u; break;
         case BLUETOOTH_ANO_QUATERNION: payload = 9u; count = 4u; break;
         case BLUETOOTH_ANO_STATUS: payload = 40u; count = 10u; break;
@@ -111,7 +140,7 @@ uint16_t Bluetooth_EncodeAno(const BluetoothTelemetrySample *s,
         case BLUETOOTH_ANO_SAFETY: payload = 40u; count = 10u; break;
         default: return 0u;
     }
-    total = (uint16_t)(payload + 6u);
+    total = (uint16_t)(payload + ANO_OVERHEAD);
     if (capacity < total) return 0u;
     pose_valid = Bluetooth_AnoPoseValid(s, now_us);
     mpu_valid = Bluetooth_AnoMpuValid(s, now_us);
@@ -157,10 +186,10 @@ uint16_t Bluetooth_EncodeAno(const BluetoothTelemetrySample *s,
             if (!Bluetooth_AnoScale(s->mag_calibrated[i],1000.0f,-32768L,32767L,&values[i])) return 0u;
     } else if (frame_id == BLUETOOTH_ANO_INERTIAL) {
         if (mpu_valid == 0u) return 0u;
-        /* 内置FC通道：ACC单位cm/s²，GYR单位0.1°/s。 */
+        /* 内置FC通道：ACC单位cm/s²，GYR每2000°/s对应32768计数。 */
         for (i=0u;i<3u;i++) {
             if (!Bluetooth_AnoScale(s->accel_mps2[i],100.0f,-32768L,32767L,&values[i]) ||
-                !Bluetooth_AnoScale(s->gyro_radps[i],572.95779513f,-32768L,32767L,&values[i+3u])) return 0u;
+                !Bluetooth_AnoScale(s->gyro_radps[i],(57.295779513f * 32768.0f / 2000.0f),-32768L,32767L,&values[i+3u])) return 0u;
         }
     } else if (frame_id == BLUETOOTH_ANO_BIAS) {
         for (i = 0u; i < 10u; i++) values[i] = s->bias[i];
@@ -187,29 +216,19 @@ uint16_t Bluetooth_EncodeAno(const BluetoothTelemetrySample *s,
         values[9] = ((s->mpu_sequence == 0u) && (s->mpu_time_us == 0u)) ? -1L :
             (int32_t)((age > 2147483647u) ? 2147483647u : age);
     }
-    memset(output, 0, total);
-    output[0] = 0xAAu; output[1] = 0xFFu;
-    output[2] = frame_id; output[3] = payload;
-    /* 02布局：MAG三个S16、ALT_BAR S32、TMP S16、BAR_STA/MAG_STA。
-     * 本轮只显示地磁，气压/温度字段零占位且BAR_STA=0，不能当成实测。 */
-    if (frame_id == BLUETOOTH_ANO_MAGNETIC) output[17] = s->mag_display_valid ? 1u : 0u;
+    data = output + ANO_HEADER;
+    memset(data, 0, payload);
     for (i = 0u; i < count; ++i) {
         if (frame_id < 0xF0u) {
             bits = (uint16_t)values[i];
-            output[4u + 2u*i] = (uint8_t)bits;
-            output[5u + 2u*i] = (uint8_t)(bits >> 8);
-        } else Bluetooth_WireU32(output + 4u + 4u*i, (uint32_t)values[i]);
+            data[2u*i] = (uint8_t)bits;
+            data[2u*i+1u] = (uint8_t)(bits >> 8);
+        } else Bluetooth_WireU32(data + 4u*i, (uint32_t)values[i]);
     }
-    /* 只有03/04使用融合状态候选映射1=有效，需上位机实测。
-     * 01末尾为SHOCK_STA，尚未实现震动检测，保持memset置0的占位值。 */
-    if ((frame_id == BLUETOOTH_ANO_EULER) ||
-        (frame_id == BLUETOOTH_ANO_QUATERNION)) output[3u + payload] = 1u;
-    for (i = 0u; i < total - 2u; ++i) {
-        sc = (uint8_t)(sc + output[i]);
-        ac = (uint8_t)(ac + sc);
-    }
-    output[total - 2u] = sc; output[total - 1u] = ac;
-    return total;
+    /* AnoAssistant 2.0.1 的 02 为三轴磁场紧跟状态。01 震动状态保持零。 */
+    if (frame_id == BLUETOOTH_ANO_MAGNETIC || frame_id == BLUETOOTH_ANO_EULER ||
+        frame_id == BLUETOOTH_ANO_QUATERNION) data[payload-1u] = 1u;
+    return AnoFinish(output, frame_id, payload);
 }
 /* ANO_ENCODER_END */
 
@@ -373,25 +392,26 @@ uint8_t Bluetooth_ReadByte(uint8_t *data) {
 
 /* ANO_PARAMETER_CORE_BEGIN：有界收包与单参数交接，均在既有任务中运行。 */
 typedef struct {
-    uint8_t bytes[12], used;
+    uint8_t bytes[14]; /* 最大受理请求为 6 字节参数载荷。 */
+    uint16_t used, end;
     uint32_t first_us;
 } BluetoothAnoParser;
 typedef struct {
     uint8_t id, sc, ac, text;
-    uint16_t parameter, count;
+    uint16_t parameter;
     int32_t value;
     uint32_t ctrl_gain[4]; /* 完整四参文本，二进制β载荷不变。 */
 } BluetoothAnoRequest;
 static BluetoothAnoParser s_ano_parser;
 /* 二进制参数帧与 CTRL 文本共用队列。无效文本在换行或空闲后清除。 */
-enum { ANO_IDLE, ANO_BINARY, ANO_DISCARD, ANO_CTRL };
+enum { ANO_IDLE, ANO_BINARY, ANO_QUARANTINE, ANO_DISCARD, ANO_CTRL };
 static struct {
     uint8_t mode;
     uint32_t last_us;
     char ctrl_line[128];
     uint8_t ctrl_length;
 } s_ano_input;
-/* 0空闲、1待Sensor取走、2正在采用、3已采用待应答；只允许一笔在途写。
+/* 0空闲、1待Sensor取走、2正在采用、3已采用待应答；每个参数只允许一笔在途写。
  * active为已采用值；不能用pending冒充实际值。短临界区保护跨任务交接。 */
 typedef struct {
     uint8_t state, sc, ac;
@@ -400,7 +420,7 @@ typedef struct {
 static BluetoothAnoParameter s_ano_beta = {0u, 0u, 0u, 0,
     (int32_t)(ATTITUDE_DEFAULT_BETA * BLUETOOTH_ANO_BETA_SCALE + 0.5f)};
 static BluetoothAnoParameter s_ano_bias;
-static uint16_t s_ano_read_next, s_ano_read_left;
+
 
 /* CTRL_BT_BEGIN：整组邮箱与有界遥测队列，仅Motor消费参数。 */
 static BluetoothCtrlCommand s_ctrl_command;
@@ -438,16 +458,12 @@ void Bluetooth_CtrlPublish(const int32_t record[20])
 /* F6/F7固定十个S32，独立完整匿名帧，普通β显示仍保持原格式。 */
 static void Bluetooth_CtrlSend(uint8_t id, const int32_t data[10])
 {
-    uint8_t frame[46], i, j, sc = 0u, ac = 0u;
-    uint32_t bits;
-    frame[0] = 0xAAu; frame[1] = 0xFFu; frame[2] = id; frame[3] = 40u;
-    for (i = 0u; i < 10u; i++) {
-        bits = (uint32_t)data[i];
-        for (j = 0u; j < 4u; j++) frame[4u + i*4u + j] = (uint8_t)(bits >> (j*8u));
-    }
-    for (i = 0u; i < 44u; i++) { sc = (uint8_t)(sc+frame[i]); ac = (uint8_t)(ac+sc); }
-    frame[44] = sc; frame[45] = ac;
-    for (i = 0u; i < 46u; i++) Bluetooth_SendByte(frame[i]);
+    uint8_t frame[BLUETOOTH_TELEMETRY_MAX], i;
+    uint16_t total;
+    for (i=0u; i<10u; ++i)
+        Bluetooth_WireU32(frame + ANO_HEADER + 4u*i, (uint32_t)data[i]);
+    total = AnoFinish(frame, id, 40u);
+    for (i=0u; i<total; ++i) Bluetooth_SendByte(frame[i]);
 }
 
 /* BT每轮最多发送一个完整F6/F7对，区外发送，不改变β遥测。 */
@@ -467,74 +483,95 @@ void Bluetooth_CtrlTransmit(void)
 }
 /* CTRL_BT_END */
 
-/* 发送小端参数或ACK；所有调用者都是BT任务，帧之间不会插入其他TX。 */
+/* 参数应答与遥测共用封装，发送始终在临界区外。 */
 static void Bluetooth_AnoParameterSend(uint8_t id, const uint8_t *data, uint8_t length)
 {
-    uint8_t frame[12], i, sc = 0u, ac = 0u;
-    frame[0] = 0xAAu;
-    frame[1] = (id == 0x00u) ? 0xFFu : 0xAFu; /* 手册：ACK广播，参数返回发上位机。 */
-    frame[2] = id; frame[3] = length;
-    memcpy(frame + 4u, data, length);
-    for (i = 0u; i < (uint8_t)(length + 4u); i++) {
-        sc = (uint8_t)(sc + frame[i]); ac = (uint8_t)(ac + sc);
-    }
-    frame[4u + length] = sc; frame[5u + length] = ac;
-    for (i = 0u; i < (uint8_t)(length + 6u); i++) Bluetooth_SendByte(frame[i]);
+    uint8_t frame[64];
+    uint16_t i, total;
+    if (length > sizeof(frame)-ANO_OVERHEAD) return;
+    memcpy(frame + ANO_HEADER, data, length);
+    total = AnoFinish(frame, id, length);
+    for (i=0u; i<total; ++i) Bluetooth_SendByte(frame[i]);
 }
 
-/* E2读取返回：未知参数为INT32_MIN，上位机可将其标为禁用。 */
 static void Bluetooth_AnoParameterValue(uint16_t parameter, int32_t value)
 {
-    uint8_t data[6], i;
-    uint32_t bits = (uint32_t)value;
+    uint8_t data[6];
     data[0] = (uint8_t)parameter; data[1] = (uint8_t)(parameter >> 8);
-    for (i = 0u; i < 4u; i++) data[2u + i] = (uint8_t)(bits >> (8u * i));
-    Bluetooth_AnoParameterSend(0xE2u, data, 6u);
+    Bluetooth_WireU32(data + 2, (uint32_t)value);
+    Bluetooth_AnoParameterSend(0xE1u, data, sizeof(data));
 }
 
-/* 12字节滑动窗口查找完整合法帧，损坏帧不依赖换行或声称的长度恢复。
- * 一个候选窗口最多保留100ms；CRC失败仍可从后续AA重新同步。 */
+static void AnoQuery(uint8_t cmd, uint16_t id, int32_t active)
+{
+    static const uint8_t device[] = {ANO_MCU,0,0,0,0,0,0,8,0,
+                                     'F','4','0','1','R','E'};
+    static const uint8_t count[] = {1,2,0};
+    static const char names[2][20] = {"Beta_x10000", "BiasComp"};
+    static const char info[2][22] = {"RAM: beta x 10000", "RAM: 0 off, 1 on"};
+    uint8_t data[53] = {0};
+    if (cmd == 0u) Bluetooth_AnoParameterSend(0xE3u,device,sizeof(device));
+    else if (cmd == 1u) Bluetooth_AnoParameterSend(0xE0u,count,sizeof(count));
+    else if (id < 2u && cmd == 2u) Bluetooth_AnoParameterValue(id, active);
+    else if (id < 2u && cmd == 3u) {
+        /* v2.0.1 按参数类型读取上下界。两个 Int32 参数下界均为零。 */
+        data[0] = (uint8_t)id;
+        data[2] = 5u; /* S32 */
+        Bluetooth_WireU32(data+7, id == BLUETOOTH_ANO_BETA_ID ? BLUETOOTH_ANO_BETA_MAX : 1u);
+        memcpy(data+11, names[id], 20u);
+        memcpy(data+31, info[id], strlen(info[id]));
+        Bluetooth_AnoParameterSend(0xE2u,data,(uint8_t)(31u+strlen(info[id])));
+    }
+}
+
+/* 每个声明的二进制包独占输入，未知包只计数不缓存。载荷不得嵌套命令。 */
 static uint8_t Bluetooth_AnoParseByte(uint8_t byte, uint32_t now,
     BluetoothAnoRequest *request)
 {
-    uint8_t i, j, length, sc, ac, *frame;
-    uint32_t bits;
-    if ((s_ano_parser.used != 0u) &&
-        ((uint32_t)(now - s_ano_parser.first_us) >= 100000u)) s_ano_parser.used = 0u;
-    if (s_ano_parser.used == sizeof(s_ano_parser.bytes)) {
-        memmove(s_ano_parser.bytes, s_ano_parser.bytes + 1u, 11u);
-        s_ano_parser.used--;
+    BluetoothAnoParser *p = &s_ano_parser;
+    uint8_t *f = p->bytes;
+    uint16_t length, check;
+    uint32_t value;
+    if (p->used == 0u) {
+        if (byte != ANO_HEAD) return 0u;
+        p->first_us = now;
+        p->end = 0u;
     }
-    if (s_ano_parser.used == 0u) s_ano_parser.first_us = now;
-    s_ano_parser.bytes[s_ano_parser.used++] = byte;
-    for (i = 0u; i + 6u <= s_ano_parser.used; i++) {
-        frame = s_ano_parser.bytes + i;
-        if ((frame[0] != 0xAAu) || ((frame[1] != 0x05u) && (frame[1] != 0xFFu))) continue;
-        length = frame[3];
-        if (!(((frame[2] == 0xE1u) && ((length == 2u) || (length == 4u))) ||
-              ((frame[2] == 0xE2u) && (length == 6u)))) continue;
-        if ((uint16_t)i + length + 6u != s_ano_parser.used) continue;
-        sc = 0u; ac = 0u;
-        for (j = 0u; j < length + 4u; j++) {
-            sc = (uint8_t)(sc + frame[j]); ac = (uint8_t)(ac + sc);
+    if (p->used < sizeof(p->bytes)) f[p->used] = byte;
+    ++p->used;
+    if (p->used == ANO_HEADER) {
+        length = (uint16_t)(f[4] | ((uint16_t)f[5]<<8));
+        if (length > 200u) {
+            s_ano_input.mode = ANO_QUARANTINE;
+            p->used = 0u;
+            return 0u;
         }
-        if ((frame[4u + length] != sc) || (frame[5u + length] != ac)) continue;
-        request->id = frame[2]; request->sc = sc; request->ac = ac; request->text = 0u;
-        request->parameter = (uint16_t)(frame[4] | ((uint16_t)frame[5] << 8));
-        request->count = 1u; request->value = 0;
-        if (request->id == 0xE2u) {
-            bits = (uint32_t)frame[6] | ((uint32_t)frame[7] << 8) |
-                ((uint32_t)frame[8] << 16) | ((uint32_t)frame[9] << 24);
-            /* 避免超出INT32_MAX的无符号到有符号转换依赖实现。 */
-            request->value = (bits <= 0x7FFFFFFFu) ? (int32_t)bits :
-                (-1 - (int32_t)(0xFFFFFFFFu - bits));
-        } else if (length == 4u) {
-            request->count = (uint16_t)(frame[6] | ((uint16_t)frame[7] << 8));
-        }
-        s_ano_parser.used = 0u;
-        return 1u;
+        p->end = length + ANO_OVERHEAD;
     }
-    return 0u;
+    if (!p->end || p->used < p->end) return 0u;
+    p->used = 0u;
+    s_ano_input.mode = ANO_IDLE;
+    if (p->end > sizeof(p->bytes) || f[1] != ANO_PC ||
+        (f[2] != ANO_MCU && f[2] != 0xFFu)) return 0u;
+    length = f[4];
+    check = AnoCheck(f, ANO_HEADER+length);
+    if (f[p->end-2u] != (uint8_t)check || f[p->end-1u] != (uint8_t)(check>>8))
+        return 0u;
+    request->id = f[3]; request->text = 0u;
+    if (f[3] == 0xE0u && (length == 3u || (length == 1u && f[6] <= 1u))) {
+        request->value = f[6];
+        request->parameter = length == 3u ? (uint16_t)(f[7] | ((uint16_t)f[8]<<8)) : 0u;
+        return (uint8_t)(f[6] <= 3u);
+    }
+    /* 广播只允许查询。两项参数统一使用 16 位编号和 32 位有符号值。 */
+    if (f[3] != 0xE1u || length != 6u || f[2] != ANO_MCU) return 0u;
+    request->parameter = (uint16_t)(f[6] | ((uint16_t)f[7]<<8));
+    if (request->parameter > 1u) return 0u;
+    value = (uint32_t)f[8] | ((uint32_t)f[9]<<8) |
+            ((uint32_t)f[10]<<16) | ((uint32_t)f[11]<<24);
+    request->value = value > 0x7FFFFFFFu ? -1 : (int32_t)value;
+    request->sc = f[12]; request->ac = f[13];
+    return 1u;
 }
 
 /* CTRL_PARSE_BEGIN：固定四参，Yaw无AP外环，AP只允许0占位。
@@ -575,7 +612,7 @@ static uint8_t Bluetooth_AnoTextFinish(BluetoothAnoRequest *request)
         memset(request->ctrl_gain,0,sizeof(request->ctrl_gain));
         request->value=Bluetooth_CtrlParse(s_ano_input.ctrl_line,request->ctrl_gain);
         s_ano_input.mode=ANO_IDLE;
-        request->id=0xE2u; request->parameter=0u; request->count=1u;
+        request->id=0u; request->parameter=0u;
         request->text=1u; request->sc=request->ac=0u;
         return 1u;
     }
@@ -587,19 +624,24 @@ static uint8_t Bluetooth_AnoTextFinish(BluetoothAnoRequest *request)
 static uint8_t Bluetooth_AnoInputByte(uint8_t byte, uint32_t now,
     BluetoothAnoRequest *request)
 {
-    if ((s_ano_input.mode == ANO_BINARY) &&
-        ((uint32_t)(now - s_ano_input.last_us) >= 200000u)) {
-        s_ano_input.mode = ANO_IDLE; s_ano_parser.used = 0u;
+    if ((uint32_t)(now - s_ano_input.last_us) >= 200000u) {
+        s_ano_input.mode = ANO_IDLE;
+        s_ano_parser.used = 0u;
     }
     s_ano_input.last_us = now;
-    if (byte == 0xAAu) {
-        s_ano_input.mode = ANO_BINARY; /* 半条文本不执行，等待二进制帧完整校验。 */
+    if (s_ano_input.mode == ANO_QUARANTINE) return 0u;
+    if (s_ano_input.mode == ANO_BINARY &&
+        (uint32_t)(now-s_ano_parser.first_us) >= 100000u) {
+        s_ano_parser.used = 0u;
+        s_ano_input.mode = ANO_QUARANTINE;
+        return 0u;
     }
-    if (s_ano_input.mode == ANO_BINARY) {
-        if (Bluetooth_AnoParseByte(byte, now, request) == 0u) return 0u;
-        s_ano_input.mode = ANO_IDLE;
-        return 1u;
+    if (s_ano_input.mode == ANO_BINARY || byte == ANO_HEAD) {
+        s_ano_input.mode = ANO_BINARY;
+        return Bluetooth_AnoParseByte(byte, now, request);
     }
+    /* 隔离旧版二进制输入，防止其内容被识别成文本。 */
+    if (byte == 0xAAu) { s_ano_input.mode = ANO_QUARANTINE; return 0u; }
     if ((byte == '\r') || (byte == '\n')) return Bluetooth_AnoTextFinish(request);
     if ((s_ano_input.mode == ANO_IDLE) && (byte == 'C')) {
         s_ano_input.mode = ANO_CTRL; s_ano_input.ctrl_length = 0u;
@@ -681,7 +723,7 @@ void Bluetooth_AnoBiasCompApplied(int32_t enabled)
     OS_EXIT_CRITICAL();
 }
 
-/* 每次BT唤醒最多32字节/一条请求；ACK及一次实际值回读最多21字节。
+/* 每次BT唤醒最多32字节/一条请求；ACK及一次实际值回读最多25字节。
  * 未确认写不覆盖；调用方等待应答后再写。ISR不解析、不发送、不碰估计器。 */
 void Bluetooth_AnoParameterPoll(uint32_t now_us)
 {
@@ -696,10 +738,10 @@ void Bluetooth_AnoParameterPoll(uint32_t now_us)
     OS_ENTER_CRITICAL();
     active = s_ano_beta.active;
     if (s_ano_beta.state == 3u) {
-        ack_data[0] = 0xE2u; ack_data[1] = s_ano_beta.sc; ack_data[2] = s_ano_beta.ac;
+        ack_data[0] = 0xE1u; ack_data[1] = s_ano_beta.sc; ack_data[2] = s_ano_beta.ac;
         s_ano_beta.state = 0u; ack = 1u;
     } else if (s_ano_bias.state == 3u) {
-        ack_data[0] = 0xE2u; ack_data[1] = s_ano_bias.sc; ack_data[2] = s_ano_bias.ac;
+        ack_data[0] = 0xE1u; ack_data[1] = s_ano_bias.sc; ack_data[2] = s_ano_bias.ac;
         s_ano_bias.state = 0u; ack = 1u;
         ack_parameter = BLUETOOTH_ANO_BIAS_ID; active = s_ano_bias.active;
     }
@@ -713,7 +755,10 @@ void Bluetooth_AnoParameterPoll(uint32_t now_us)
         OS_ENTER_CRITICAL();
         if (s_rx_faults != 0u) {
             rx_tail = rx_head; s_rx_faults = 0u; s_ano_parser.used = 0u;
-            memset(&s_ano_input, 0, sizeof(s_ano_input));
+            /* 丢字节后帧边界不再可靠，静默 200 ms 后再受理参数和文本。 */
+            s_ano_input.mode = ANO_QUARANTINE;
+            s_ano_input.last_us = now_us;
+            s_ano_input.ctrl_length = 0u;
             received = 0u;
         } else received = Bluetooth_ReadByte(&byte);
         OS_EXIT_CRITICAL();
@@ -726,18 +771,17 @@ void Bluetooth_AnoParameterPoll(uint32_t now_us)
             s_ctrl_command.valid=(uint8_t)request.value;
             s_ctrl_command.received_us=now_us; s_ctrl_pending=1u;
             OS_EXIT_CRITICAL();
+        } else if (request.id == 0xE0u) {
+            AnoQuery((uint8_t)request.value, request.parameter,
+                request.parameter == BLUETOOTH_ANO_BETA_ID ? active : s_ano_bias.active);
         } else if (request.id == 0xE1u) {
-            /* 不让畸形批量请求造成无界回复；完整参数表可分批读取。 */
-            if ((request.count != 0u) && (request.count <= 256u) &&
-                ((uint32_t)request.parameter + request.count <= 65536u)) {
-                s_ano_read_next = request.parameter; s_ano_read_left = request.count;
-            }
-        } else if (((request.parameter == BLUETOOTH_ANO_BETA_ID) ||
-                    (request.parameter == BLUETOOTH_ANO_BIAS_ID)) &&
-                   (request.value >= 0) && (request.value <=
-                    ((request.parameter == BLUETOOTH_ANO_BETA_ID) ? (int32_t)BLUETOOTH_ANO_BETA_MAX :
-                    1))) {
             parameter = (request.parameter == BLUETOOTH_ANO_BETA_ID) ? &s_ano_beta : &s_ano_bias;
+            if (request.value < 0 || request.value >
+                (parameter == &s_ano_beta ? (int32_t)BLUETOOTH_ANO_BETA_MAX : 1)) {
+                /* 拒绝越界写，只回复当前值，不发写成功 ACK。 */
+                Bluetooth_AnoParameterValue(request.parameter, parameter->active);
+                break;
+            }
             OS_ENTER_CRITICAL();
             if (parameter->state == 0u) {
                 parameter->pending = request.value;
@@ -745,18 +789,8 @@ void Bluetooth_AnoParameterPoll(uint32_t now_us)
                 parameter->state = 1u;
             }
             OS_EXIT_CRITICAL();
-        } else {
-            Bluetooth_AnoParameterValue(request.parameter,
-                (request.parameter == BLUETOOTH_ANO_BETA_ID) ? active :
-                ((request.parameter == BLUETOOTH_ANO_BIAS_ID) ? s_ano_bias.active : INT32_MIN));
         }
         break;
-    }
-    if (s_ano_read_left != 0u) {
-        Bluetooth_AnoParameterValue(s_ano_read_next,
-            (s_ano_read_next == BLUETOOTH_ANO_BETA_ID) ? active :
-            ((s_ano_read_next == BLUETOOTH_ANO_BIAS_ID) ? s_ano_bias.active : INT32_MIN));
-        s_ano_read_next++; s_ano_read_left--;
     }
 }
 /* ANO_PARAMETER_CORE_END */

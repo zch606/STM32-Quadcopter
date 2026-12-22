@@ -30,7 +30,7 @@
 #define BLUETOOTH_ANO_BIAS        0xF4u
 #define BLUETOOTH_ANO_SAFETY      0xF8u /* 新格式：十个S32，独立安全诊断。 */
 #define BLUETOOTH_ANO_RAW9         0xF9u /* 九轴原始计数及状态，不依赖SI校准。 */
-#define BLUETOOTH_TELEMETRY_MAX  46u /* 最大载荷十个S32，另有帧头和校验。 */
+#define BLUETOOTH_TELEMETRY_MAX  48u /* 最大载荷十个S32，另有帧头和校验。 */
 typedef struct {
     uint32_t mpu_sequence, mpu_time_us;
     uint32_t raw_mpu_sequence, raw_mpu_time_us; /* 传感器值对应的来源，与姿态来源分开。 */
@@ -57,15 +57,11 @@ uint16_t Bluetooth_EncodeAno(const BluetoothTelemetrySample *sample,
     uint8_t frame_id, uint32_t now_us, uint8_t *output, uint16_t capacity);
 
 /* ANO_PARAMETER_TYPES_BEGIN：本项目β参数，非匿名软件内置参数编号。 */
-#ifndef BLUETOOTH_ANO_BETA_ID
-#define BLUETOOTH_ANO_BETA_ID 0x7F01u
-#endif
+/* V8 参数列表按零起始下标枚举，两个值都使用 S32。 */
+#define BLUETOOTH_ANO_BETA_ID    0u
+#define BLUETOOTH_ANO_BIAS_ID    1u
 #define BLUETOOTH_ANO_BETA_SCALE 10000u
-#define BLUETOOTH_ANO_BETA_MAX   10000u /* β范围0～1；0关闭重力纠偏。 */
-#define BLUETOOTH_ANO_BIAS_ID    0x7F03u /* 项目自定义：0关闭、1开启，仅RAM。 */
-#if (BLUETOOTH_ANO_BETA_ID > 65535u)
-#error "BLUETOOTH_ANO_BETA_ID must fit U16"
-#endif
+#define BLUETOOTH_ANO_BETA_MAX   10000u
 /* 蓝牙任务有界处理匿名参数帧和 CTRL 文本。 */
 void Bluetooth_AnoParameterPoll(uint32_t now_us);
 /* 只由Sensor任务调用：取走一个待采用值，采用后发布实际值。

@@ -10,6 +10,7 @@ import struct
 import subprocess
 import zlib
 from fault_axf import Firmware
+import fault_history as history
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "故障日志"
@@ -96,10 +97,32 @@ def decode(data, source, firmware):
     return item
 
 
-def report(folder, extra=()):
+def report(folder, extra=(), *, capture=False, maintenance=False):
     flash = (folder/"fault_raw.bin").read_bytes()
-    if len(flash)!=131072:
-        raise ValueError("Flash 文件长度应为 131072 字节")
+    files = {k:(folder/k).read_bytes() for k in history.REGIONS if (folder/k).exists()}
+    if files.get("fault_raw.bin") != flash:
+        raise ValueError("报告生成期间原始数据改变")
+    uid = history.identity(files)
+    if capture and len(files.get("fault_ram.bin", b"")) != 8192:
+        raise ValueError("RAM 采集不完整，未更新历史")
+    index = history.History(STORE, uid) if uid and (capture or maintenance) else None
+    if capture and index:
+        index.recover_verified()
+    summary, current, safe = history.classify(flash, index)
+    manifest = folder/"capture.json"
+    hashes = {k:dict(长度=len(v), SHA256=history.digest(v)) for k,v in files.items()}
+    if capture or maintenance:
+        if manifest.exists():
+            raise ValueError("导出目录已使用，拒绝覆盖原始清单")
+    elif manifest.exists():
+        try:
+            saved = history.unpack(manifest)
+            if saved["文件"] != hashes or saved["摘要"]["UID"] != uid:
+                raise ValueError()
+            summary = saved["摘要"]
+        except (OSError, KeyError, TypeError, ValueError):
+            summary["提示"] = "清单损坏或原始文件变化，分类不可判定"
+    summary["RAM"] = history.ram_state(files.get("fault_ram.bin", b""), flash)
     fw={}
     for path in [*(ROOT/"Objects").glob("**/*.axf"),*(STORE/"固件").glob("*/firmware.axf"),*extra]:
         try:
@@ -114,12 +137,14 @@ def report(folder, extra=()):
         if data==b"\xff"*4096:
             continue
         try:
-            records.append(decode(data,f"Flash {i}",fw))
+            record = decode(data,f"Flash {i}",fw)
+            record["历史分类"] = summary["分类"][str(i)]
+            records.append(record)
         except ValueError as error:
             warnings.append(f"槽 {i} 跳过，{error}")
     ram=folder/"fault_ram.bin"
     if ram.exists():
-        data=ram.read_bytes()
+        data=files["fault_ram.bin"]
         if len(data)==8192:
             status=struct.unpack_from("<I",data,4160)[0]
             warnings.append("归档状态："+{0:"无待写",1:"成功",2:"已满，保留 RAM 证据",3:"写入失败",4:"记录校验失败",5:"芯片不匹配"}.get(status,"未知"))
@@ -131,9 +156,20 @@ def report(folder, extra=()):
             warnings.append("RAM 文件长度不符")
     def pretty(data):
         return json.dumps(data,ensure_ascii=False,indent=2)
-    (folder/"fault_report.json").write_text(pretty(dict(说明=warnings,记录=records)),encoding="utf-8")
+    (folder/"fault_report.json").write_text(pretty(dict(摘要=summary,说明=warnings,记录=records)),encoding="utf-8")
     (folder/"firmware_info.json").write_text(pretty({r["固件"]:r["符号文件"] for r in records}),encoding="utf-8")
-    text=["有效 Flash 记录 "+str(sum(r["来源"]!="RAM" for r in records)),*warnings]
+    cap = summary["容量"]
+    text=[f"UID {uid or '未知'}  周期 {summary['周期']}  RAM {summary['RAM']}",
+          "Flash 128 KiB  已用 {已用}/{总槽} ({使用率})  有效 {有效}  无效占用 {无效占用}  剩余 {剩余} 槽 ({剩余KiB} KiB)".format(**cap),
+          "  ".join(f"{k} {summary['数量'][k]}" for k in history.LABELS)]
+    if not cap["剩余"]:
+        text.append("警告：日志已满，下一次归档将失败。请先完整备份。")
+    if summary["提示"]:
+        text.append(summary["提示"])
+    text.extend(warnings)
+    text.extend(f"[{r['历史分类']}] {r['来源']}  #{r['序号']}  {r['类型']}  {r['固件']}"
+                for r in records if "历史分类" in r)
+    print(*text, folder, sep="\n")
     with (folder/"fault_events.csv").open("w",newline="",encoding="utf-8") as out:
         writer=csv.writer(out)
         writer.writerow(["来源","记录","事件序号","TIM5微秒","类别","内容"])
@@ -142,10 +178,14 @@ def report(folder, extra=()):
             for row in r["事件"]:
                 writer.writerow([r["来源"],r["序号"],*row])
     (folder/"fault_report.txt").write_text("\n".join(text),encoding="utf-8")
-    print(text[0], *warnings, folder, sep="\n")
+    if capture or maintenance:
+        history.atomic(manifest, history.envelope(dict(文件=hashes, 摘要=summary,
+            读取时间=datetime.datetime.now().astimezone().isoformat(), 维护备份=maintenance)))
+        if capture and safe:
+            index.commit(current, folder.name)
     return records
 
-def read_jlink(exe):
+def commander(exe=None):
     if not exe:
         base=Path(os.environ.get("ProgramFiles",r"C:\Program Files"))/"SEGGER"
         paths=sorted(base.glob("JLink*/JLink.exe"))
@@ -155,10 +195,16 @@ def read_jlink(exe):
     exe=Path(exe).resolve()
     if exe.name.lower()!="jlink.exe" or "java" in str(exe).lower():
         raise ValueError("需要 SEGGER J-Link Commander")
+    return exe.resolve()
+
+
+def read_jlink(exe):
+    exe = commander(exe)
     folder=STORE/datetime.datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     folder.mkdir(parents=True)
     (folder/"read.jlink").write_text(
-        "SaveBin fault_raw.bin 0x08060000 0x20000\nSaveBin fault_ram.bin 0x20016000 0x2000\nExit\n",
+        "".join(f"SaveBin {name} 0x{addr:08X} 0x{length:X}\n"
+                for name,(addr,length) in history.REGIONS.items())+"Exit\n",
         encoding="ascii")
     with (folder/"jlink.txt").open("wb") as out:
         result=subprocess.run([str(exe),"-NoGui","1","-Device","STM32F401RE","-If","SWD",
@@ -186,4 +232,5 @@ if __name__=="__main__":
     elif args.action=="parse":
         report(args.folder,args.axf)
     else:
-        report(read_jlink(args.jlink))
+        with history.exclusive(STORE):
+            report(read_jlink(args.jlink), capture=True)

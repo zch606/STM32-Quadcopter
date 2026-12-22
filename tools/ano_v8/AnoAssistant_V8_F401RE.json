@@ -1,0 +1,550 @@
+{
+  "description": "灵活数据帧定义文件，可由程序动态加载和修改后保存",
+  "frames": [
+    {
+      "custom_parse": false,
+      "default_format": "Float",
+      "description": "灵活数据帧1",
+      "fields": [
+        {
+          "description": "Float测试值1",
+          "mul": 0,
+          "name": "VAL_F1",
+          "sim": "Manual",
+          "type": "Float"
+        },
+        {
+          "description": "Float测试值2",
+          "mul": 0,
+          "name": "VAL_F2",
+          "sim": "Manual",
+          "type": "Float"
+        },
+        {
+          "description": "Float测试值3",
+          "mul": 0,
+          "name": "VAL_F3",
+          "sim": "Manual",
+          "type": "Float"
+        },
+        {
+          "description": "Float测试值4",
+          "mul": 0,
+          "name": "VAL_F4",
+          "sim": "Manual",
+          "type": "Float"
+        }
+      ],
+      "id": "0XF1",
+      "is_long_frame": true,
+      "name": "FlexFrame1"
+    },
+    {
+      "custom_parse": false,
+      "default_format": "Int32",
+      "description": "姿态与数据新鲜度",
+      "fields": [
+        {
+          "name": "Q0_Hi",
+          "description": "四元数0",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "Q1_Hi",
+          "description": "四元数1",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "Q2_Hi",
+          "description": "四元数2",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "Q3_Hi",
+          "description": "四元数3",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "PoseOK",
+          "description": "姿态有效",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "MPU_OK",
+          "description": "MPU有效",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "CalOK",
+          "description": "校准状态",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "MagFlags",
+          "description": "磁场新鲜与参与融合",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "PoseDt_us",
+          "description": "姿态更新间隔μs",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "MpuAge_us",
+          "description": "MPU数据年龄μs",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        }
+      ],
+      "id": "0XF2",
+      "is_long_frame": true,
+      "name": "FlexFrame2"
+    },
+    {
+      "custom_parse": false,
+      "default_format": "Float",
+      "description": "灵活数据帧3",
+      "fields": [],
+      "id": "0XF3",
+      "is_long_frame": true,
+      "name": "FlexFrame3"
+    },
+    {
+      "custom_parse": false,
+      "default_format": "Int32",
+      "description": "陀螺零偏诊断",
+      "fields": [
+        {
+          "name": "BiasSeq",
+          "description": "输入序号",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "BiasOn",
+          "description": "零偏补偿开关",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "BiasFlags",
+          "description": "补偿状态",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "Zeta",
+          "description": "学习系数",
+          "mul": 100000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "BiasX",
+          "description": "残余零偏X弧度每秒",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "BiasY",
+          "description": "残余零偏Y弧度每秒",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "BiasZ",
+          "description": "残余零偏Z弧度每秒",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "UsedGX",
+          "description": "融合角速度X弧度每秒",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "UsedGY",
+          "description": "融合角速度Y弧度每秒",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "UsedGZ",
+          "description": "融合角速度Z弧度每秒",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        }
+      ],
+      "id": "0XF4",
+      "is_long_frame": true,
+      "name": "FlexFrame4"
+    },
+    {
+      "custom_parse": false,
+      "default_format": "Float",
+      "description": "灵活数据帧5",
+      "fields": [],
+      "id": "0XF5",
+      "is_long_frame": true,
+      "name": "FlexFrame5"
+    },
+    {
+      "custom_parse": false,
+      "default_format": "Int32",
+      "description": "航向角速度控制",
+      "fields": [
+        {
+          "name": "YawRefNA",
+          "description": "目标角占位0",
+          "mul": 1000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawDeg",
+          "description": "实际航向角°",
+          "mul": 1000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawRateRef",
+          "description": "目标角速度°/s",
+          "mul": 1000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawRate",
+          "description": "实际角速度°/s",
+          "mul": 1000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawErr",
+          "description": "角速度误差°/s",
+          "mul": 1000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawP",
+          "description": "比例分量",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawI",
+          "description": "积分分量",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawD",
+          "description": "微分分量",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawRaw",
+          "description": "限幅前输出",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawAxis",
+          "description": "限幅后输出",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        }
+      ],
+      "id": "0XF6",
+      "is_long_frame": true,
+      "name": "FlexFrame6"
+    },
+    {
+      "custom_parse": false,
+      "default_format": "Int32",
+      "description": "参数推力与电机",
+      "fields": [
+        {
+          "name": "YawApNA",
+          "description": "外环占位0",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawKp",
+          "description": "实际KP",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawKi",
+          "description": "实际KI",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "YawKd",
+          "description": "实际KD",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "Thrust",
+          "description": "共同推力请求",
+          "mul": 1000000,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "PWM1_us",
+          "description": "电机1脉宽μs",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "PWM2_us",
+          "description": "电机2脉宽μs",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "PWM3_us",
+          "description": "电机3脉宽μs",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "PWM4_us",
+          "description": "电机4脉宽μs",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "CtrlFlags",
+          "description": "控制与调参状态",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        }
+      ],
+      "id": "0XF7",
+      "is_long_frame": true,
+      "name": "FlexFrame7"
+    },
+    {
+      "custom_parse": false,
+      "default_format": "Int32",
+      "description": "安全状态与停止原因",
+      "fields": [
+        {
+          "name": "State",
+          "description": "安全状态",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "Reason",
+          "description": "当前原因",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "FirstStop",
+          "description": "首次停止原因",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "ImuAge_us",
+          "description": "有效IMU年龄μs",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RcAge_us",
+          "description": "有效遥控年龄μs",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "CmdAge_us",
+          "description": "有效命令年龄μs",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "MpuFail",
+          "description": "MPU失败累计",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "TaskMask",
+          "description": "任务超时位图",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "CH5",
+          "description": "通道5状态",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "StopCount",
+          "description": "停止事件累计",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        }
+      ],
+      "id": "0XF8",
+      "is_long_frame": true,
+      "name": "FlexFrame8"
+    },
+    {
+      "custom_parse": false,
+      "default_format": "Int32",
+      "description": "九轴原始计数",
+      "fields": [
+        {
+          "name": "RawAX",
+          "description": "加速度X",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RawAY",
+          "description": "加速度Y",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RawAZ",
+          "description": "加速度Z",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RawGX",
+          "description": "陀螺X",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RawGY",
+          "description": "陀螺Y",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RawGZ",
+          "description": "陀螺Z",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RawMX",
+          "description": "磁场X",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RawMY",
+          "description": "磁场Y",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RawMZ",
+          "description": "磁场Z",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        },
+        {
+          "name": "RawFlags",
+          "description": "原始数据状态",
+          "mul": 0,
+          "type": "Int32",
+          "sim": "Manual"
+        }
+      ],
+      "id": "0XF9",
+      "is_long_frame": true,
+      "name": "FlexFrame9"
+    },
+    {
+      "custom_parse": false,
+      "default_format": "Float",
+      "description": "灵活数据帧10",
+      "fields": [],
+      "id": "0XFA",
+      "is_long_frame": true,
+      "name": "FlexFrame10"
+    }
+  ]
+}

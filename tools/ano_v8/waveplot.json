@@ -1,0 +1,1133 @@
+{
+    "activeChannelCount": 80,
+    "areaCount": 5,
+    "channels": [
+        {
+            "area": 0,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawRateRef",
+            "visible": true
+        },
+        {
+            "area": 0,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawRate",
+            "visible": true
+        },
+        {
+            "area": 0,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawErr",
+            "visible": true
+        },
+        {
+            "area": 1,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawP",
+            "visible": true
+        },
+        {
+            "area": 1,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawI",
+            "visible": true
+        },
+        {
+            "area": 1,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawD",
+            "visible": true
+        },
+        {
+            "area": 1,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawRaw",
+            "visible": true
+        },
+        {
+            "area": 1,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawAxis",
+            "visible": true
+        },
+        {
+            "area": 2,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "PWM1_us",
+            "visible": true
+        },
+        {
+            "area": 2,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "PWM2_us",
+            "visible": true
+        },
+        {
+            "area": 2,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "PWM3_us",
+            "visible": true
+        },
+        {
+            "area": 2,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "PWM4_us",
+            "visible": true
+        },
+        {
+            "area": 3,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ATT_ROL",
+            "visible": true
+        },
+        {
+            "area": 3,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ATT_PIT",
+            "visible": true
+        },
+        {
+            "area": 3,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ATT_YAW",
+            "visible": true
+        },
+        {
+            "area": 4,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ImuAge_us",
+            "visible": true
+        },
+        {
+            "area": 4,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RcAge_us",
+            "visible": true
+        },
+        {
+            "area": 4,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "CmdAge_us",
+            "visible": true
+        },
+        {
+            "area": 0,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawRefNA",
+            "visible": false
+        },
+        {
+            "area": 0,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawDeg",
+            "visible": false
+        },
+        {
+            "area": 1,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawApNA",
+            "visible": false
+        },
+        {
+            "area": 1,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawKp",
+            "visible": false
+        },
+        {
+            "area": 1,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawKi",
+            "visible": false
+        },
+        {
+            "area": 1,
+            "color": "#6a94ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "YawKd",
+            "visible": false
+        },
+        {
+            "area": 1,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "Thrust",
+            "visible": false
+        },
+        {
+            "area": 1,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "CtrlFlags",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "STA_OFusion",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "State",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "Reason",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "FirstStop",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "MpuFail",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "TaskMask",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "CH5",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "StopCount",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#6a94ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "Q0_Hi",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "Q1_Hi",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "Q2_Hi",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "Q3_Hi",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "PoseOK",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "MPU_OK",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "CalOK",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#6a94ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "MagFlags",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "PoseDt_us",
+            "visible": false
+        },
+        {
+            "area": 4,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "MpuAge_us",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawAX",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawAY",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawAZ",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawGX",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#6a94ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawGY",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawGZ",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawMX",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawMY",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawMZ",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "RawFlags",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ACC_X",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#6a94ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ACC_Y",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ACC_Z",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "GYR_X",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "GYR_Y",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "GYR_Z",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ShockSta",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "MAG_X",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#6a94ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "MAG_Y",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "MAG_Z",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "STA_MAG",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ATT_V0",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ATT_V1",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ATT_V2",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "ATT_V3",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#6a94ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "STA_SFusion",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "BiasSeq",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "BiasOn",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "BiasFlags",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#60e7a2",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "Zeta",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ff7191",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "BiasX",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#fce069",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "BiasY",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#6a94ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "BiasZ",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#45d9ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "UsedGX",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#ffb449",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "UsedGY",
+            "visible": false
+        },
+        {
+            "area": 3,
+            "color": "#c197ff",
+            "dataOffset": 0,
+            "dataScale": 1,
+            "drawMode": 0,
+            "lineWidth": 1,
+            "name": "UsedGZ",
+            "visible": false
+        }
+    ],
+    "defaultLineWidth": 1,
+    "fieldMap": [
+        {
+            "fid": 246,
+            "fi": 2
+        },
+        {
+            "fid": 246,
+            "fi": 3
+        },
+        {
+            "fid": 246,
+            "fi": 4
+        },
+        {
+            "fid": 246,
+            "fi": 5
+        },
+        {
+            "fid": 246,
+            "fi": 6
+        },
+        {
+            "fid": 246,
+            "fi": 7
+        },
+        {
+            "fid": 246,
+            "fi": 8
+        },
+        {
+            "fid": 246,
+            "fi": 9
+        },
+        {
+            "fid": 247,
+            "fi": 5
+        },
+        {
+            "fid": 247,
+            "fi": 6
+        },
+        {
+            "fid": 247,
+            "fi": 7
+        },
+        {
+            "fid": 247,
+            "fi": 8
+        },
+        {
+            "fid": 3,
+            "fi": 0
+        },
+        {
+            "fid": 3,
+            "fi": 1
+        },
+        {
+            "fid": 3,
+            "fi": 2
+        },
+        {
+            "fid": 248,
+            "fi": 3
+        },
+        {
+            "fid": 248,
+            "fi": 4
+        },
+        {
+            "fid": 248,
+            "fi": 5
+        },
+        {
+            "fid": 246,
+            "fi": 0
+        },
+        {
+            "fid": 246,
+            "fi": 1
+        },
+        {
+            "fid": 247,
+            "fi": 0
+        },
+        {
+            "fid": 247,
+            "fi": 1
+        },
+        {
+            "fid": 247,
+            "fi": 2
+        },
+        {
+            "fid": 247,
+            "fi": 3
+        },
+        {
+            "fid": 247,
+            "fi": 4
+        },
+        {
+            "fid": 247,
+            "fi": 9
+        },
+        {
+            "fid": 3,
+            "fi": 3
+        },
+        {
+            "fid": 248,
+            "fi": 0
+        },
+        {
+            "fid": 248,
+            "fi": 1
+        },
+        {
+            "fid": 248,
+            "fi": 2
+        },
+        {
+            "fid": 248,
+            "fi": 6
+        },
+        {
+            "fid": 248,
+            "fi": 7
+        },
+        {
+            "fid": 248,
+            "fi": 8
+        },
+        {
+            "fid": 248,
+            "fi": 9
+        },
+        {
+            "fid": 242,
+            "fi": 0
+        },
+        {
+            "fid": 242,
+            "fi": 1
+        },
+        {
+            "fid": 242,
+            "fi": 2
+        },
+        {
+            "fid": 242,
+            "fi": 3
+        },
+        {
+            "fid": 242,
+            "fi": 4
+        },
+        {
+            "fid": 242,
+            "fi": 5
+        },
+        {
+            "fid": 242,
+            "fi": 6
+        },
+        {
+            "fid": 242,
+            "fi": 7
+        },
+        {
+            "fid": 242,
+            "fi": 8
+        },
+        {
+            "fid": 242,
+            "fi": 9
+        },
+        {
+            "fid": 249,
+            "fi": 0
+        },
+        {
+            "fid": 249,
+            "fi": 1
+        },
+        {
+            "fid": 249,
+            "fi": 2
+        },
+        {
+            "fid": 249,
+            "fi": 3
+        },
+        {
+            "fid": 249,
+            "fi": 4
+        },
+        {
+            "fid": 249,
+            "fi": 5
+        },
+        {
+            "fid": 249,
+            "fi": 6
+        },
+        {
+            "fid": 249,
+            "fi": 7
+        },
+        {
+            "fid": 249,
+            "fi": 8
+        },
+        {
+            "fid": 249,
+            "fi": 9
+        },
+        {
+            "fid": 1,
+            "fi": 0
+        },
+        {
+            "fid": 1,
+            "fi": 1
+        },
+        {
+            "fid": 1,
+            "fi": 2
+        },
+        {
+            "fid": 1,
+            "fi": 3
+        },
+        {
+            "fid": 1,
+            "fi": 4
+        },
+        {
+            "fid": 1,
+            "fi": 5
+        },
+        {
+            "fid": 1,
+            "fi": 6
+        },
+        {
+            "fid": 2,
+            "fi": 0
+        },
+        {
+            "fid": 2,
+            "fi": 1
+        },
+        {
+            "fid": 2,
+            "fi": 2
+        },
+        {
+            "fid": 2,
+            "fi": 3
+        },
+        {
+            "fid": 4,
+            "fi": 0
+        },
+        {
+            "fid": 4,
+            "fi": 1
+        },
+        {
+            "fid": 4,
+            "fi": 2
+        },
+        {
+            "fid": 4,
+            "fi": 3
+        },
+        {
+            "fid": 4,
+            "fi": 4
+        },
+        {
+            "fid": 244,
+            "fi": 0
+        },
+        {
+            "fid": 244,
+            "fi": 1
+        },
+        {
+            "fid": 244,
+            "fi": 2
+        },
+        {
+            "fid": 244,
+            "fi": 3
+        },
+        {
+            "fid": 244,
+            "fi": 4
+        },
+        {
+            "fid": 244,
+            "fi": 5
+        },
+        {
+            "fid": 244,
+            "fi": 6
+        },
+        {
+            "fid": 244,
+            "fi": 7
+        },
+        {
+            "fid": 244,
+            "fi": 8
+        },
+        {
+            "fid": 244,
+            "fi": 9
+        }
+    ],
+    "samplesPerPage": 1000,
+    "showDataPoints": false,
+    "showZeroLine": true,
+    "totalSize": 100000
+}

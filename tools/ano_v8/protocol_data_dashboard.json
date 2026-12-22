@@ -1,0 +1,155 @@
+{
+    "cards": [
+        {
+            "fid": 248,
+            "fi": 0,
+            "color": "#5affb449"
+        },
+        {
+            "fid": 248,
+            "fi": 1,
+            "color": "#5affb449"
+        },
+        {
+            "fid": 248,
+            "fi": 2,
+            "color": "#5affb449"
+        },
+        {
+            "fid": 248,
+            "fi": 9,
+            "color": "#5affb449"
+        },
+        {
+            "fid": 248,
+            "fi": 8,
+            "color": "#5affb449"
+        },
+        {
+            "fid": 247,
+            "fi": 9,
+            "color": "#5affb449"
+        },
+        {
+            "fid": 3,
+            "fi": 0,
+            "color": "#5a45d9ff"
+        },
+        {
+            "fid": 3,
+            "fi": 1,
+            "color": "#5a45d9ff"
+        },
+        {
+            "fid": 3,
+            "fi": 2,
+            "color": "#5a45d9ff"
+        },
+        {
+            "fid": 246,
+            "fi": 2,
+            "color": "#5a45d9ff"
+        },
+        {
+            "fid": 246,
+            "fi": 3,
+            "color": "#5a45d9ff"
+        },
+        {
+            "fid": 246,
+            "fi": 4,
+            "color": "#5a45d9ff"
+        },
+        {
+            "fid": 242,
+            "fi": 4,
+            "color": "#5a60e7a2"
+        },
+        {
+            "fid": 242,
+            "fi": 5,
+            "color": "#5a60e7a2"
+        },
+        {
+            "fid": 242,
+            "fi": 6,
+            "color": "#5a60e7a2"
+        },
+        {
+            "fid": 242,
+            "fi": 7,
+            "color": "#5a60e7a2"
+        },
+        {
+            "fid": 249,
+            "fi": 9,
+            "color": "#5a60e7a2"
+        },
+        {
+            "fid": 244,
+            "fi": 1,
+            "color": "#5a60e7a2"
+        },
+        {
+            "fid": 248,
+            "fi": 3,
+            "color": "#5aff7191"
+        },
+        {
+            "fid": 248,
+            "fi": 4,
+            "color": "#5aff7191"
+        },
+        {
+            "fid": 248,
+            "fi": 5,
+            "color": "#5aff7191"
+        },
+        {
+            "fid": 248,
+            "fi": 6,
+            "color": "#5aff7191"
+        },
+        {
+            "fid": 248,
+            "fi": 7,
+            "color": "#5aff7191"
+        },
+        {
+            "fid": 242,
+            "fi": 8,
+            "color": "#5aff7191"
+        },
+        {
+            "fid": 247,
+            "fi": 5,
+            "color": "#5ac197ff"
+        },
+        {
+            "fid": 247,
+            "fi": 6,
+            "color": "#5ac197ff"
+        },
+        {
+            "fid": 247,
+            "fi": 7,
+            "color": "#5ac197ff"
+        },
+        {
+            "fid": 247,
+            "fi": 8,
+            "color": "#5ac197ff"
+        },
+        {
+            "fid": 247,
+            "fi": 4,
+            "color": "#5ac197ff"
+        },
+        {
+            "fid": 246,
+            "fi": 9,
+            "color": "#5ac197ff"
+        }
+    ],
+    "spark": true
+}
